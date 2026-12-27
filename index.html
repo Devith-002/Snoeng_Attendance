@@ -1182,7 +1182,7 @@ function logout(){store(null);token=D=null;tab='att';photo='';$('nav').innerHTML
 setTimeout(()=>{setLogo();const t=store();if(t){token=t;start()}},0);
 function render(){document.body.className='';
  const y=new Date().getFullYear()-(new Date().getMonth()<9?1:0);
- $('year').innerHTML=opts([y-2,y-1,y,y+1,y+2].map(a=>[a+'-'+(a+1),a+'-'+(a+1)]),D.set.year||y+'-'+(y+1));
+ fillYears(D.set.year||y+'-'+(y+1));
  const tabs={att:'ស្រង់អវត្តមាន',...(D.me.role==='admin'?{tatt:'វត្តមានគ្រូ'}:{}),leave:'ច្បាប់/បេសកកម្ម',month:'ប្រចាំខែ',annual:'ប្រចាំឆ្នាំ',stu:'សិស្ស',cert:'បណ្ណ',health:'សុខភាព',rep:'របាយការណ៍',acc:'គណនីខ្ញុំ'};
  if(D.me.role==='admin')Object.assign(tabs,{move:'ផ្ទេរ/ឡើងថ្នាក់',admin:'Admin'});
  $('nav').innerHTML=Object.entries(tabs).map(([k,t])=>`<button data-t="${k}" onclick="tab='${k}';$('m').innerHTML='';show()">${t}</button>`).join('');show()}
@@ -1204,7 +1204,7 @@ function show(){
  if(tab==='cert'){const sid=keep('s',(list[0]||{}).id),kind=keep('k','grad'),one=list.find(s=>s.id===sid)||list[0];
   h=top+sel('s',list.map(s=>[s.id,s.name]),sid)+sel('k',[['grad','វិញ្ញាបនបត្របញ្ចប់ការសិក្សា'],['praise','បណ្ណសរសើរ']],kind)+`<span style="position:relative;display:inline-block"><button onclick="$('pm').hidden=!$('pm').hidden">ជ្រើសរើសរូប</button><div id="pm" hidden style="position:absolute;left:0;top:100%;z-index:20;min-width:210px;background:#fff;color:#10224a;border:1px solid #9aa9c7;border-radius:8px;box-shadow:0 6px 18px #0003"><label style="display:block;padding:14px 20px;cursor:pointer;border-bottom:1px solid #dde">🖼️ ពីទូរស័ព្ទ<input type="file" accept="image/*" hidden onchange="pick(this)"></label><label style="display:block;padding:14px 20px;cursor:pointer;border-bottom:1px solid #dde">📷 ថតដោយកាមេរ៉ា<input type="file" accept="image/*" capture="environment" hidden onchange="pick(this)"></label></div></span><label> កាលបរិច្ឆេទ <input type="date" id="cd" value="${keep('cd',today())}" onchange="show()"></label><button onclick="print()">បោះពុម្ព/PDF</button></span><div class="scroll">${one?cert(one,kind):'គ្មានសិស្ស'}</div>`}
  if(tab==='move')h=moveView(top,cls,list);
- if(tab==='admin')h='<h3>ព័ត៌មានសាលា</h3>'+fields.map(([k,t])=>`<label>${t}<br><input id="f_${k}" value="${esc(S[k])}" size="40"></label><br>`).join('')+`<button onclick="call('settings',Object.fromEntries(fields.map(([k])=>[k,v('f_'+k)]))).then(()=>alert('បានរក្សាទុក'))">រក្សាទុក</button>`+staffView()+geoView();
+ if(tab==='admin')h='<h3>ព័ត៌មានសាលា</h3>'+fields.map(([k,t])=>`<label>${t}<br><input id="f_${k}" value="${esc(S[k])}" size="40"></label><br>`).join('')+`<button onclick="call('settings',Object.fromEntries(fields.map(([k])=>[k,v('f_'+k)]))).then(()=>alert('បានរក្សាទុក'))">រក្សាទុក</button>`+staffView()+geoView()+yearView();
  if(tab==='tatt')h=tattView();if(tab==='leave')h=leaveView();if(tab==='health')h=healthView(top,list);if(tab==='rep')h=repView(top);if(tab==='acc')h=accView();
  $('m').innerHTML=h;
  const a=D.me.role==='admin',img=a?GH:D.me.photo;$('who').innerHTML=(img?`<img src="${esc(img)}" style="height:44px;width:${a?'auto':'44px'};border-radius:${a?0:'50%'}">`:'')+esc(D.me.name)+'<button onclick="logout()">ចាកចេញ</button>';
@@ -1349,6 +1349,12 @@ const readHealth=()=>Object.fromEntries([...document.querySelectorAll('.hx')].ma
 function saveHealth(sid){call('health',{sid,year:v('year'),data:JSON.stringify(readHealth())}).then(()=>toast('បានរក្សាទុកទិន្នន័យសុខភាព'))}
 document.addEventListener('keydown',e=>{const t=e.target;if(e.key!=='Enter'||e.isComposing||!t.matches('#m input:not([type=file]),#m select'))return;
  if(t.closest('form'))return;const all=[...document.querySelectorAll('#m input:not([type=file]):not([type=checkbox]),#m select')],next=all[all.indexOf(t)+1];if(!next)return;e.preventDefault();const d=next.closest('details');if(d)d.open=true;next.focus()});
+function fillYears(cur){const y=new Date().getFullYear()-(new Date().getMonth()<9?1:0),all=[...new Set([...[-2,-1,0,1,2].map(i=>y+i+'-'+(y+i+1)),...String(D.set.years||'').split(','),...D.students.map(s=>s.year),D.set.year])].filter(x=>/^\d{4}-\d{4}$/.test(x)).sort();
+ $('year').innerHTML=opts(all.map(a=>[a,a]),cur)}
+function yearView(){const last=+[...$('year').options].pop().value.slice(5);return`<h3>ឆ្នាំសិក្សា</h3><input id="ny2" value="${last}-${last+1}" placeholder="2029-2030"><button onclick="addYear()">បន្ថែមឆ្នាំសិក្សា</button>`}
+async function addYear(){const n=lat(v('ny2')),m=n.match(/^(\d{4})-(\d{4})$/);if(!m||+m[2]!==+m[1]+1)return alert('សូមវាយជាទម្រង់ 2029-2030');
+ if([...$('year').options].some(o=>o.value===n))return alert('ឆ្នាំសិក្សានេះមានរួចហើយ');const cur=v('year');
+ await call('settings',{years:[...String(D.set.years||'').split(',').filter(Boolean),n].join(',')});fillYears(cur);show();if(String(D.set.years).includes(n))toast('បានបន្ថែមឆ្នាំ '+kh(n))}
 function ask(msg){return new Promise(done=>{const danger=/លុប|ដក/.test(msg),color=danger?'#c62828':'#0b2a6b';const d=document.createElement('div');d.className='no';
  d.style.cssText='position:fixed;inset:0;z-index:101;background:#0b1530a0;display:flex;align-items:center;justify-content:center;padding:20px';
  d.innerHTML=`<div role="alertdialog" style="background:#fff;color:#10224a;border-radius:18px;border-top:6px solid ${color};max-width:340px;width:100%;padding:22px;text-align:center;line-height:1.8;box-shadow:0 12px 40px #0006"><div style="font-size:44px;line-height:1.3">${danger?'🗑️':'❓'}</div><h3 style="margin:8px 0;color:${color}">សូមបញ្ជាក់</h3><div>${esc(kh(msg))}</div><div style="display:flex;gap:10px;margin-top:18px"><button style="flex:1;margin:0;background:#e8ecf5;color:#10224a">បោះបង់</button><button style="flex:1;margin:0;background:${color}">យល់ព្រម</button></div></div>`;
