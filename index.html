@@ -1150,7 +1150,7 @@ body.out header,body.out nav{display:none}
 .thu{background:#d6dde6}table.plain{width:100%;background:none;margin-top:6px}table.plain td{border:0;white-space:normal;padding:3px}
 </style><style id="page"></style></head><body class="out">
 <header><b>ប្រព័ន្ធគ្រប់គ្រងអវត្តមាន</b><select id="year" onchange="setYear()"></select><span id="who" style="margin-left:auto;display:flex;gap:8px;align-items:center"></span></header><nav id="nav"></nav><main id="m">
-<div class="login"><img id="lg" alt="Logo សាលា"><h1>ប្រព័ន្ធគ្រប់គ្រងអវត្តមាន<br>មត្តេយ្យសិក្សាស្នឹង</h1><input id="u" placeholder="ឈ្មោះគណនី"><input id="p" type="password" placeholder="លេខសម្ងាត់"><button onclick="signin()">ចូល</button></div></main>
+<div class="login"><img id="lg" alt="Logo សាលា"><h1>ប្រព័ន្ធគ្រប់គ្រងអវត្តមាន<br>មត្តេយ្យសិក្សាស្នឹង</h1><form onsubmit="signin();return false"><input id="u" name="username" autocomplete="username" placeholder="ឈ្មោះគណនី" required><input id="p" name="password" type="password" autocomplete="current-password" placeholder="លេខសម្ងាត់" required><label><input type="checkbox" id="rm" checked style="display:inline;width:auto"> ចងចាំគណនី</label><button type="submit">ចូល</button></form></div></main>
 <script>
 let token,D,tab='att',photo='';
 const $=i=>document.getElementById(i),v=i=>$(i).value;
@@ -1354,4 +1354,8 @@ start=async()=>{const c=LS('D');if(c){D=c;render();await flush();await refresh()
 addEventListener('online',()=>flush().then(refresh));addEventListener('offline',()=>D&&badge());setInterval(()=>D&&pending().length&&flush(),30000);
 if('serviceWorker'in navigator&&location.protocol==='https:'&&!location.host.includes('google'))navigator.serviceWorker.register('sw.js');
 
+const remember=()=>{if($('u'))$('u').value=LS('user')||''};
+const signin0=signin;signin=()=>{LS('user',$('rm').checked?v('u'):'');return signin0()};
+const logout1=logout;logout=()=>{logout1();remember()};
+remember();
 </script></body></html>
