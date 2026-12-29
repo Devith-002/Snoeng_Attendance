@@ -1225,7 +1225,7 @@ function cert(s,k){const S=D.set,red=t=>`<b style="color:#d00">${esc(t)}</b>`,at
  at('top:43mm;left:36mm;text-align:left;font:13px/2 Moul',[S.district||'រដ្ឋបាលស្រុកបាណន់',S.office||'ការិយាល័យអប់រំ យុវជន និងកីឡាស្រុកបាណន់',school].map(esc).join('<br>'))+
  at('top:65mm;width:100%;font:32px/1.8 Moul;text-shadow:1px 2px 0 #8fd3f4',grad?'វិញ្ញាបនបត្របញ្ចប់ការសិក្សា':'បណ្ណសរសើរ')+
  at('top:83mm;width:100%;font:16px/1.8 Moul','គណៈគ្រប់គ្រង'+esc(school)+'<br>'+(grad?'សូមបញ្ជាក់ថា':'សូមសរសើរចំពោះ'))+
- at('top:102mm;left:40mm;right:40mm;text-align:center',`សិស្សឈ្មោះ ${red(s.name)} ភេទ ${red(s.gender)} កើតនៅថ្ងៃទី ${red(dobKh(s.dob))} ${body}<br>${doc}នេះ ប្រគល់ជូនសាមីខ្លួនប្រើប្រាស់តាមការដែលអាចប្រើបាន។`)+
+ at('top:102mm;left:40mm;right:40mm;text-align:center',`សិស្សឈ្មោះ ${grad?red(s.name):`<span style="font-family:Moul,serif">${red(s.name)}</span>`} ភេទ ${red(s.gender)} កើតនៅថ្ងៃទី ${red(dobKh(s.dob))} ${body}<br>${doc}នេះ ប្រគល់ជូនសាមីខ្លួនប្រើប្រាស់តាមការដែលអាចប្រើបាន។`)+
  (photo?`<img id="photo" src="${photo}">`:'<div id="photo">4x6</div>')+
  at('top:138mm;left:34mm;width:94mm;font-size:14px',`បានឃើញ និង ឯកភាព<br><span style="font-family:Moul">${esc(boss)}</span>`)+
   at('top:131mm;right:35mm;width:96mm;font-size:13.5px;line-height:1.7',`${lunar()}<br>${solar()}<br><span style="font-family:Moul">គ្រូបន្ទុកថ្នាក់</span><br>${(t=>`<div style="height:15mm"></div><span style="font-family:Moul;color:#d00">${esc(t.name)}</span>`)(homeroom(s.classId))}`)+'</div>'}
